@@ -70,3 +70,92 @@
 @media(max-width:700px){.fp-reminders{padding:16px}.fp-follow-list>div{grid-template-columns:1fr;gap:5px}.app-shell .metric:hover{transform:none}}
 
 .fp-settings-card{margin-top:28px;padding:24px;border-radius:18px;border:1px solid rgba(155,149,245,.2);background:linear-gradient(145deg,rgba(120,104,245,.09),rgba(120,104,245,.015))}.fp-settings-card h3{margin:0 0 7px;font-size:18px}.fp-settings-card>p{color:var(--muted,#94a3b8);font-size:13px}.fp-brand-form{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fp-brand-form label{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:700}.fp-brand-form input,.fp-brand-form textarea{width:100%;background:#151b2c;color:#eef0ff;border:1px solid #373e57;border-radius:11px;padding:12px;font:inherit;resize:vertical}.fp-brand-form button{justify-self:start}.fp-brand-form input:focus,.fp-brand-form textarea:focus{outline:2px solid #8d7bff;outline-offset:1px}@media(max-width:700px){.fp-brand-form{grid-template-columns:1fr}.fp-settings-card{padding:16px}}
+
+/* FlowPilot Signature 2026 — pearl, midnight and electric teal */
+:root{--fp-ink:#14243b;--fp-teal:#087f83;--fp-teal-bright:#17c4b5;--fp-pearl:#f3f6f8;--fp-border:#e0e8ee}
+.app-shell{background:#f3f6f8;color:#14243b;font-family:'Plus Jakarta Sans','DM Sans',sans-serif}
+.app-shell .sidebar{background:linear-gradient(175deg,#101d31 0%,#0c182b 62%,#102b39 100%);border-right:1px solid #22394c;padding:27px 17px}
+.app-shell .side-logo{font-weight:800;color:#f7fcff;font-size:24px}
+.app-shell .branddot{color:#36d6c4}
+.app-shell .brandmark{background:linear-gradient(135deg,#0ca99d,#2786a7);color:white;box-shadow:0 5px 18px #00b5a44d}
+.app-shell .workspace-picker{background:#ffffff0c;border:1px solid #ffffff20;border-radius:14px;box-shadow:none}
+.app-shell .workspace-picker:hover{background:#ffffff12;border-color:#39c8b480}
+.app-shell .workspace-avatar{background:linear-gradient(135deg,#18b7ab,#176e93);color:#fff}
+.app-shell .workspace-label,.app-shell .side-section-label{color:#849ab0;letter-spacing:1.9px}
+.app-shell .side-nav button{color:#a7b8c9;border-radius:12px;font-weight:650}
+.app-shell .side-nav button:hover{color:#fff;background:#ffffff10}
+.app-shell .side-nav button.active{color:#eafffa;background:linear-gradient(90deg,#0d9b8c38,#1b628a1a);box-shadow:inset 3px 0 0 #30d2bd}
+.app-shell .side-nav button.active svg{color:#39dac4}
+.app-shell .account-chip{border-top-color:#ffffff18}
+.app-shell .account-avatar{background:#d4f7f0;color:#126e73}
+.app-shell .app-header{background:#ffffffd9;border-bottom:1px solid #e1e9ed;backdrop-filter:blur(14px)}
+.app-shell .breadcrumbs{color:#8292a2}
+.app-shell .breadcrumbs b{color:#172c42}
+.app-shell .dashboard{padding-top:35px}
+.app-shell .page-kicker{color:#087f83;font-size:11px;letter-spacing:2px;font-weight:800}
+.app-shell .page-top h1{color:#12243b;letter-spacing:-1.5px;font-weight:800}
+.app-shell .heading-spark{color:#12a89e}
+.app-shell .page-top p{color:#718397}
+.app-shell .btn:not(.btn-ghost):not(.btn-outline){background:linear-gradient(115deg,#087e84,#0ca69d);border-color:#0b918f;color:#fff;box-shadow:0 8px 20px #0a9a9030}
+.app-shell .btn:not(.btn-ghost):not(.btn-outline):hover{background:linear-gradient(115deg,#076e78,#0b8f88);box-shadow:0 10px 25px #0a9a9045}
+.app-shell .btn-outline{background:#fff;color:#264458;border-color:#dce6ec;box-shadow:none}
+.app-shell .btn-outline:hover{border-color:#20a99f;background:#effbf8;color:#076d72}
+.app-shell .metric,.app-shell .panel{background:#fff;border:1px solid #e0e9ee;box-shadow:0 8px 26px #19334d08;border-radius:20px}
+.app-shell .metric{background:linear-gradient(150deg,#ffffff 45%,#f0faf8 100%);padding:25px;position:relative;overflow:hidden}
+.app-shell .metric:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#0ea99d,#58d8ca);opacity:.7}
+.app-shell .metric:hover{border-color:#a4ddd7;box-shadow:0 13px 30px #153e4512}
+.app-shell .metric-top{color:#667f8c}
+.app-shell .metric-top svg{color:#0d9d96}
+.app-shell .metric strong{color:#12283b;letter-spacing:-1.4px}
+.app-shell .metric small{color:#8696a5}
+.app-shell .panel-heading h3{color:#1a2e42}
+.app-shell .panel-heading p,.app-shell .table-tools{color:#7c8e9c}
+.app-shell .panel-heading button{color:#087f83;font-weight:750}
+.app-shell .quick-list button{color:#20364a;border-color:#edf2f5}
+.app-shell .quick-list button:hover{color:#087f83}
+.app-shell .item-icon,.app-shell .empty-icon,.app-shell .onboard-icon{background:#e4f7f3;color:#07877e}
+.app-shell .pill,.app-shell .status{background:#e6f7f4;color:#087b77}
+.app-shell .status.completed{background:#def8e9;color:#167b4a}
+.app-shell .status.in_progress{background:#e3f1ff;color:#336caa}
+.app-shell .status.cancelled{background:#ffebed;color:#b94358}
+.app-shell .status-select{background:#e8f6f4;color:#096d6c}
+.app-shell .table-scroll th{color:#8193a0;border-bottom-color:#e6edf1;background:#f8fbfc}
+.app-shell .table-scroll td{color:#566c7c;border-bottom-color:#edf2f5}
+.app-shell .table-scroll td b{color:#1a3044}
+.app-shell .table-scroll tbody tr:hover{background:#eff9f7}
+.app-shell .searchbox input{background:#f7fafb;border-color:#dfe8ed;color:#1b3044}
+.app-shell input:focus,.app-shell select:focus,.app-shell textarea:focus{outline:2px solid #1daea74d;outline-offset:1px}
+.app-shell .fp-performance{background:linear-gradient(135deg,#ffffff 45%,#edf9f6);border-color:#d8ece7}
+.app-shell .fp-finance-cards>div{background:#fff;border-color:#dfece9}
+.app-shell .fp-finance-cards strong{color:#152d40}
+.app-shell .fp-period{color:#087b79;background:#ddf5ef}
+.app-shell .fp-revenue{background:linear-gradient(180deg,#0db8a8,#087d88)}
+.app-shell .fp-expense{background:linear-gradient(180deg,#f0b95b,#d98a42)}
+.app-shell .fp-key.fp-revenue{background:#0da79f}
+.app-shell .fp-key.fp-expense{background:#e6a34c}
+.app-shell .fp-follow-date{color:#087f83}
+.app-shell .fp-follow-list>div{background:#f5faf9;border:1px solid #e5f0ee}
+.app-shell .fp-settings-card{background:linear-gradient(140deg,#f8fcfb,#eaf8f5);border-color:#d7ece7}
+.app-shell .fp-brand-form input,.app-shell .fp-brand-form textarea,.app-shell .modal-form textarea{background:#fff;color:#20364a;border:1px solid #d8e4e8}
+.app-shell .module-toggle{border-color:#dce9e7;background:#f8fcfb}
+.app-shell .module-toggle input{accent-color:#0a948a}
+.app-shell .fp-wa{color:#087f76}
+.app-shell .onboarding{background:#fff;border:1px solid #e2ebef;border-radius:24px;box-shadow:0 15px 40px #1834480b}
+.app-shell .onboard-form input,.app-shell .onboard-form select{background:#fff;color:#142b3f}
+.app-shell .hamburger{color:#1b3a4d}
+.app-shell .toast{background:#153044;border-color:#2a6672}
+.modal{border:1px solid #e0e9ed;box-shadow:0 30px 100px #0a26373d}
+.modal-top h2{color:#152d40}
+.modal-form input:focus,.modal-form select:focus{border-color:#1aa99e}
+.modal-form textarea{background:#f8fbfc;color:#213749;border-color:#dce7eb}
+.auth-page{background:#0c1b2d}
+.auth-aside{background:radial-gradient(ellipse at 25% 30%,#145a67,#122d44 50%,#0b1a2b 95%)}
+.auth-aside-copy h2 span{background:linear-gradient(100deg,#65ebd2,#81c8ff);background-clip:text;color:transparent}
+.auth-content{background:radial-gradient(circle at 80% 12%,#123c4a,transparent 45%),#0b1b2b}
+.auth-content .auth-card input:focus{border-color:#2ecdbb;box-shadow:0 0 0 3px #27cbb52b}
+.auth-content .auth-switch button{color:#63ddcd}
+.hero-glow{background:radial-gradient(ellipse at center,#0f756244,transparent 65%)}
+.hero h1 span,.section h2 span{background:linear-gradient(95deg,#5de4cf,#78baff);background-clip:text;color:transparent}
+.btn{transition:background .18s,box-shadow .18s,transform .18s}
+@media(max-width:720px){.app-shell .dashboard{padding:23px 15px}.app-shell .metric{padding:18px}.app-shell .sidebar{box-shadow:15px 0 40px #09172555}.app-shell .app-header{backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.app-shell .metric,.app-shell .btn,.app-shell .side-nav button{transition:none!important;transform:none!important}}
