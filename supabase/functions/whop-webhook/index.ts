@@ -7,7 +7,7 @@ function decodeBase64(s: string) { try { return Uint8Array.from(atob(s), c => c.
 function constantEqual(a: Uint8Array, b: Uint8Array) { if (a.length !== b.length) return false; let d = 0; for (let i=0;i<a.length;i++) d |= a[i] ^ b[i]; return d === 0; }
 async function verify(req: Request, body: string, secret: string) {
   const id=req.headers.get("webhook-id"), ts=req.headers.get("webhook-timestamp"), sig=req.headers.get("webhook-signature");
-  if (!id || !ts || !sig || !/^\\d+$/.test(ts) || Math.abs(Date.now()/1000-Number(ts))>300) return false;
+  if (!id || !ts || !sig || !/^\d+$/.test(ts) || Math.abs(Date.now()/1000-Number(ts))>300) return false;
   const secretBytes = secret.startsWith("whsec_") ? decodeBase64(secret.slice(6)) : new TextEncoder().encode(secret);
   if (!secretBytes) return false;
   const key=await crypto.subtle.importKey("raw",secretBytes,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
