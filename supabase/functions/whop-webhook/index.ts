@@ -48,19 +48,50 @@ Deno.serve(async (req) => {
 
   const data=event.data;
   const metadata=(data.metadata && typeof data.metadata==="object") ? data.metadata : {};
-  const sessionId=str(metadata.flowpilot_checkout_session_id);
-  const paymentId=str(data.id)?.startsWith("pay_") ? str(data.id) : str(data.payment_id);
+  let sessionId=str(metadata.flowpilot_checkout_session_id);
+  let paymentId=str(data.id)?.startsWith("pay_") ? str(data.id) : str(data.payment_id);
   const membershipId=str(data.membership_id) || str(data.id)?.startsWith("mem_") ? (str(data.id)?.startsWith("mem_") ? str(data.id) : str(data.membership_id)) : null;
-  const variantId=str(data.variant_id) || str(data.line_items?.[0]?.variant_id);
-  const userFacingStatus=str(data.status);
+  let variantId=str(data.variant_id) || str(data.line_items?.[0]?.variant_id);
+  let userFacingStatus=str(data.status);
   const refundId=str(data.id)?.startsWith("ref_") ? str(data.id) : str(data.refund_id);
-  const amount=nestedAmount(data.amount_charged) ?? nestedAmount(data.total) ?? nestedAmount(data.amount);
+  let amount=nestedAmount(data.amount_charged) ?? nestedAmount(data.total) ?? nestedAmount(data.amount);
   const refunded=nestedAmount(data.refunded_amount) ?? nestedAmount(data.amount);
   const periodEnd=date(data.current_period_end) || date(data.renewal_period_end) || date(data.expires_at) || date(data.access_expires_at);
   const cancelAtEnd=typeof data.cancel_at_period_end==="boolean" ? data.cancel_at_period_end : null;
-  const paidAt=date(data.paid_at) || date(data.created_at);
-  const currency=str(data.currency) || str(data.total?.currency) || "usd";
-  const billingReason=str(data.billing_reason);
+  let paidAt=date(data.paid_at) || date(data.created_at);
+  let currency=str(data.currency) || str(data.total?.currency) || "usd";
+  let billingReason=str(data.billing_reason);
+  // A signed success event is necessary but not sufficient: confirm the charge against Whop's server-side payment record.
+  if (event.type === "payment.succeeded") {
+    const apiKey=Deno.env.get("WHOP_API_KEY");
+    if (!apiKey || !paymentId) return json({ error: "Payment verification is not configured" }, 503);
+    const paymentResponse=await fetch("https://api.whop.com/api/v1/payments/"+encodeURIComponent(paymentId),{
+      headers:{ authorization:"Bearer "+apiKey, "api-version-date":API_VERSION_DATE },
+      signal:AbortSignal.timeout(10000),
+    }).catch((error)=>{ console.error("Whop payment verification unavailable",error?.name||"network_error"); return null; });
+    if (!paymentResponse) return json({ error:"Payment verification temporarily unavailable" },503);
+    if (!paymentResponse.ok) {
+      console.error("Whop payment verification failed",paymentResponse.status);
+      return json({ error:"Payment verification temporarily unavailable" },503);
+    }
+    const verified=await paymentResponse.json().catch(()=>null);
+    const verifiedMetadata=(verified?.metadata && typeof verified.metadata==="object")?verified.metadata:{};
+    const verifiedSessionId=str(verifiedMetadata.flowpilot_checkout_session_id);
+    if (verified?.id!==paymentId || verified?.account_id!==ACCOUNT_ID || !verifiedSessionId
+        || (sessionId && sessionId!==verifiedSessionId)) return json({ error:"Payment record did not match checkout" },400);
+    if (verified.status!=="paid") return json({ error:"Payment is not confirmed as paid" },503);
+    const verifiedVariantId=str(verified.variant_id);
+    if (!verifiedVariantId || !["plan_TTyU8iZuuiI5v","plan_8MnL8V9F5scsU"].includes(verifiedVariantId)) {
+      return json({ error:"Payment variant is not recognized" },400);
+    }
+    sessionId=verifiedSessionId;
+    variantId=verifiedVariantId;
+    userFacingStatus="paid";
+    amount=nestedAmount(verified.amount_charged) ?? nestedAmount(verified.total);
+    currency=str(verified.currency) || str(verified.amount_charged?.currency) || currency;
+    billingReason=str(verified.billing_reason) || billingReason;
+    paidAt=date(verified.paid_at) || paidAt;
+  }
   const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
   let refundTotal: number|null = null;
   if ((event.type === "refund.created" || event.type === "refund.updated") && refundId && paymentId && refunded !== null) {
