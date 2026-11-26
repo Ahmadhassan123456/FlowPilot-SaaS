@@ -69,6 +69,14 @@ Deno.serve(async (req) => {
   if (typeof input.plan !== "string" || !Object.hasOwn(plans, input.plan)) return json({ error: "Choose a valid plan" }, 400, origin);
   const plan = input.plan as "starter" | "pro";
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { count: recentCheckouts, error: throttleError } = await db.from("flowpilot_checkout_sessions")
+    .select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
+  if (throttleError) {
+    console.error("Checkout throttle lookup failed", throttleError.code);
+    return json({ error: "Could not start checkout" }, 503, origin);
+  }
+  if ((recentCheckouts || 0) >= 5) return json({ error: "Please wait before starting another checkout" }, 429, origin);
   const { data: currentSubscription, error: subscriptionError } = await db.from("subscriptions")
     .select("plan,status,current_period_end,provider").eq("user_id", user.id).maybeSingle();
   if (subscriptionError) {
