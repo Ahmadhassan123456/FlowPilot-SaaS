@@ -69,6 +69,22 @@ Deno.serve(async (req) => {
   if (typeof input.plan !== "string" || !Object.hasOwn(plans, input.plan)) return json({ error: "Choose a valid plan" }, 400, origin);
   const plan = input.plan as "starter" | "pro";
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: currentSubscription, error: subscriptionError } = await db.from("subscriptions")
+    .select("plan,status,current_period_end,provider").eq("user_id", user.id).maybeSingle();
+  if (subscriptionError) {
+    console.error("Subscription lookup failed", subscriptionError.code);
+    return json({ error: "Could not verify current subscription" }, 503, origin);
+  }
+  const end = currentSubscription?.current_period_end ? Date.parse(currentSubscription.current_period_end) : Number.POSITIVE_INFINITY;
+  if (currentSubscription && currentSubscription.plan !== "free"
+      && ["active","trialing","past_due"].includes(currentSubscription.status)
+      && end > Date.now()) {
+    return json({
+      error: "A paid subscription is already active",
+      code: "active_subscription_exists",
+      message: "Plan changes are temporarily unavailable for active paid subscriptions.",
+    }, 409, origin);
+  }
   const { data: session, error: insertError } = await db.from("flowpilot_checkout_sessions")
     .insert({ user_id: user.id, plan, variant_id: plans[plan], status: "pending" })
     .select("id,expires_at").single();
