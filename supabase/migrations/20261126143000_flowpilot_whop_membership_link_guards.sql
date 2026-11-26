@@ -1,4 +1,4 @@
--- Reject conflicting customer-to-membership links and ignore stale membership updates.
+-- Preserve null period dates when Whop omits the optional field in a membership event.
 CREATE OR REPLACE FUNCTION public.flowpilot_process_whop_event(p_event_id text, p_event_type text, p_payload jsonb, p_session_id text DEFAULT NULL::text, p_payment_id text DEFAULT NULL::text, p_membership_id text DEFAULT NULL::text, p_variant_id text DEFAULT NULL::text, p_payment_status text DEFAULT NULL::text, p_amount numeric DEFAULT NULL::numeric, p_currency text DEFAULT NULL::text, p_billing_reason text DEFAULT NULL::text, p_paid_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_period_end timestamp with time zone DEFAULT NULL::timestamp with time zone, p_cancel_at_period_end boolean DEFAULT NULL::boolean, p_refunded_amount numeric DEFAULT NULL::numeric, p_refund_id text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -110,13 +110,13 @@ begin
       on conflict(provider_membership_id) where provider='whop' and provider_membership_id is not null
       do update set user_id=excluded.user_id;
       if p_event_type='membership.cancel_at_period_end_changed' then
-        update public.subscriptions set cancel_at_period_end=coalesce(p_cancel_at_period_end,false),current_period_end=greatest(coalesce(current_period_end,'-infinity'::timestamptz),coalesce(p_period_end,current_period_end)),
+        update public.subscriptions set cancel_at_period_end=coalesce(p_cancel_at_period_end,false),current_period_end=case when p_period_end is not null then greatest(coalesce(current_period_end,'-infinity'::timestamptz),p_period_end) else current_period_end end,
           provider_event_at=greatest(coalesce(provider_event_at,'-infinity'::timestamptz),v_event_at),updated_at=now()
         where user_id=v_user and provider='whop' and provider_subscription_id=p_membership_id
           and (provider_event_at is null or provider_event_at<=v_event_at);
       elsif p_event_type='membership.updated' then
         update public.subscriptions set cancel_at_period_end=coalesce(p_cancel_at_period_end,cancel_at_period_end),
-          current_period_end=greatest(coalesce(current_period_end,'-infinity'::timestamptz),coalesce(p_period_end,current_period_end)),
+          current_period_end=case when p_period_end is not null then greatest(coalesce(current_period_end,'-infinity'::timestamptz),p_period_end) else current_period_end end,
           status=case when p_payload #>> '{data,status}' in ('active','trialing') then 'active'
                       when p_payload #>> '{data,status}' in ('past_due','unpaid') then 'past_due'
                       when p_payload #>> '{data,status}' in ('canceled','deactivated','expired') then 'canceled' else status end,
@@ -126,7 +126,7 @@ begin
           updated_at=now() where user_id=v_user and provider='whop' and provider_subscription_id=p_membership_id
             and (provider_event_at is null or provider_event_at<=v_event_at);
       else
-        update public.subscriptions set current_period_end=greatest(coalesce(current_period_end,'-infinity'::timestamptz),coalesce(p_period_end,current_period_end)),
+        update public.subscriptions set current_period_end=case when p_period_end is not null then greatest(coalesce(current_period_end,'-infinity'::timestamptz),p_period_end) else current_period_end end,
           cancel_at_period_end=coalesce(p_cancel_at_period_end,cancel_at_period_end),
           provider_event_at=greatest(coalesce(provider_event_at,'-infinity'::timestamptz),v_event_at),updated_at=now()
         where user_id=v_user and provider='whop' and provider_subscription_id=p_membership_id
